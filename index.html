@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Projet ESILV — Gestion Salle de Sport</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Projet de gestion d'une salle de sport — base de données, interfaces et requêtes SQL.">
+    </head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="logo">ESILV</div>
+                <div class="meta">Projet SQL — Équipe HNM</div>
+            </div>
+            <nav class="nav">
+                <a href="#about">À propos</a>
+                <a href="#diagram">Diagramme</a>
+                <a href="#tech">Contraintes</a>
+                <a href="#sql">Requêtes</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Gestion de Salle de Sport</h1>
+            <p class="lead">Base de données & interfaces pour gérer membres, coachs, cours et réservations.</p>
+            <p style="margin-top:14px"><a class="btn-primary" href="#sql-files">Voir les scripts SQL</a></p>
+            <p class="small">Trinôme HNM — Rendu 04/01/2026</p>
+        </section>
+
+        <section id="about" class="card">
+            <h2>Présentation</h2>
+            <p>Application pensée pour centraliser l'administration d'une salle de sport : inscriptions, réservations, gestion des capacités et rapports.</p>
+
+            <div class="features">
+                <div class="feature">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <h4>Interface Gérant</h4>
+                    <p>Administration des membres, validation et monitoring des cours.</p>
+                </div>
+                <div class="feature">
+                    <i class="fa-solid fa-user"></i>
+                    <h4>Interface Membre</h4>
+                    <p>Inscription, réservation de cours et consultation de l'historique.</p>
+                </div>
+                <div class="feature">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <h4>Rapports</h4>
+                    <p>Statistiques & agrégations pour le pilotage.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="diagram" class="card">
+            <h2>Diagramme Entité-Association</h2>
+            <div class="img-box">
+                <img src="EA.png" alt="Diagramme Entité-Association">
+                <p class="caption">Schéma modélisant les relations Membres — Réservations — Cours — Coach.</p>
+            </div>
+        </section>
+
+        <section id="tech" class="card">
+            <h2>Contraintes techniques</h2>
+            <div class="tags">
+                <span class="tag">CHECK sur attributs</span>
+                <span class="tag">Gestion capacité maximale</span>
+                <span class="tag">Rôles & privilèges</span>
+            </div>
+            <div class="code-box">
+<pre>
+-- Exemples de contraintes
+CHECK (capacite > 0);
+CHECK (statut IN ('ATTENTE','VALIDE'));
+</pre>
+            </div>
+        </section>
+
+        <section id="sql" class="card">
+            <h2>Récapitulatif des requêtes SQL</h2>
+            <p>Implémentation des blocs demandés :</p>
+            <table class="query-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Usage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2 Sous-requêtes</td>
+                        <td>Filtrage avancé et sélection par critères.</td>
+                    </tr>
+                    <tr>
+                        <td>UNION</td>
+                        <td>Union des acteurs (membres & coachs).</td>
+                    </tr>
+                    <tr>
+                        <td>JOIN / LEFT JOIN</td>
+                        <td>Planning des cours et suivi des réservations.</td>
+                    </tr>
+                    <tr>
+                        <td>Agrégations</td>
+                        <td>COUNT, SUM, AVG, MIN, MAX, GROUP_CONCAT pour les rapports.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="sql-files" class="card">
+            <h2>Fichiers SQL fournis</h2>
+            <p>Les scripts SQL du projet sont inclus ci-dessous. Vous pouvez les lire ou les télécharger directement.</p>
+
+            <div class="file-list">
+                <div class="file-item">
+                    <a href="crea_sql_HNM.sql" download class="tag">Télécharger crea_sql_HNM.sql</a>
+                    <details>
+                        <summary>Voir le contenu</summary>
+                        <div class="code-box" style="margin-top:10px"><pre>
+-- ON CREE LA DATA BASE
+DROP DATABASE IF EXISTS GYM_HNM;
+CREATE DATABASE GYM_HNM;
+USE GYM_HNM;
+ 
+--  ON CRÉE LES TABLES 
+ 
+-- Table ADMINISTRATEUR 
+CREATE TABLE ADMINISTRATEUR (
+        id_admin INT PRIMARY KEY AUTO_INCREMENT,
+        nom VARCHAR(50) NOT NULL,
+        role VARCHAR(20) NOT NULL -- Ex: 'SuperAdmin' ou 'Staff'
+);
+ 
+-- Table COACH
+CREATE TABLE COACH (
+        id_coach INT PRIMARY KEY AUTO_INCREMENT,
+        nom VARCHAR(50) NOT NULL,
+        specialite VARCHAR(50)
+);
+ 
+-- Table MEMBRE
+CREATE TABLE MEMBRE (
+        id_membre INT PRIMARY KEY AUTO_INCREMENT,
+        nom VARCHAR(50) NOT NULL,
+        email VARCHAR(100),
+        date_inscription DATE,
+        statut VARCHAR(20),
+        -- CONTRAINTE 1 : Le statut doit être soit 'ATTENTE' soit 'VALIDE'
+        CHECK (statut IN ('ATTENTE', 'VALIDE'))
+);
+ 
+-- Table COURS
+CREATE TABLE COURS (
+        id_cours INT PRIMARY KEY AUTO_INCREMENT,
+        nom_cours VARCHAR(50) NOT NULL,
+        horaire DATETIME NOT NULL,
+        capacite INT NOT NULL,
+        id_coach INT,
+        FOREIGN KEY (id_coach) REFERENCES COACH(id_coach),
+        -- CONTRAINTE 2 : La capacité doit être positive
+        CHECK (capacite > 0)
+);
+ 
+-- Table RESERVATION 
+CREATE TABLE RESERVATION (
+        id_membre INT,
+        id_cours INT,
+        date_resa DATE,
+        PRIMARY KEY (id_membre, id_cours), -- Clé composite
+        FOREIGN KEY (id_membre) REFERENCES MEMBRE(id_membre),
+        FOREIGN KEY (id_cours) REFERENCES COURS(id_cours)
+);
+ 
+--  ON AJOUTE DES DONNÉES
+ 
+-- Les Admins
+INSERT INTO ADMINISTRATEUR (nom, role) VALUES 
+('Hedy', 'SuperAdmin'),
+('Naim', 'Staff');
+ 
+-- Les Coachs
+INSERT INTO COACH (nom, specialite) VALUES 
+('Zidane', 'Cardio'),
+('Arnold', 'Muscu');
+ 
+-- Les Membres
+INSERT INTO MEMBRE (nom, email, date_inscription, statut) VALUES 
+('Mohamed', 'mohamed@test.com', '2025-01-01', 'VALIDE'),
+('Benzema', 'kb9@test.com', '2025-02-01', 'VALIDE'),
+('Inconnu', 'new@test.com', '2025-03-01', 'ATTENTE');
+ 
+-- Les Cours
+INSERT INTO COURS (nom_cours, horaire, capacite, id_coach) VALUES 
+('Boxe', '2026-01-10 18:00:00', 20, 1),
+('Yoga', '2026-01-11 10:00:00', 15, 2),
+('Crossfit', '2026-01-12 19:00:00', 2, 1); -- Capacité de 2
+ 
+-- Les Réservations 
+INSERT INTO RESERVATION (id_membre, id_cours, date_resa) VALUES 
+(1, 1, '2026-01-05'), -- Mohamed va à la Boxe
+(2, 1, '2026-01-06'), -- Benzema va à la Boxe
+(1, 2, '2026-01-07'); -- Mohamed va au Yoga
+</pre></div>
+                    </details>
+                </div>
+
+                <div class="file-item" style="margin-top:12px">
+                    <a href="requette_sql_HEDY_NAIM_MOHAMED.sql" download class="tag">Télécharger requette_sql_HEDY_NAIM_MOHAMED.sql</a>
+                    <details>
+                        <summary>Voir le contenu</summary>
+                        <div class="code-box" style="margin-top:10px"><pre>
+/* 
+     PROJET : GESTION SALLE DE SPORT - ÉQUIPE HNM
+
+     Récapitulatif des requêtes demandées
+     */
+ 
+USE GYM_HNM;
+ 
+/*  A. DEUX REQUÊTES AVEC SOUS-REQUÊTES  */
+ 
+-- 1. Trouver les membres inscrits à un cours de 'Muscu' (via la spécialité du coach)
+SELECT nom FROM MEMBRE 
+WHERE id_membre IN (
+        SELECT id_membre FROM RESERVATION 
+        WHERE id_cours IN (
+                SELECT id_cours FROM COURS 
+                WHERE id_coach = (SELECT id_coach FROM COACH WHERE specialite = 'Muscu')
+        )
+);
+ 
+--  Trouver le nom du coach ou il y a 20 place dans le cour
+select c.nom from coach c 
+where c.id_coach =(select co.id_coach from cours co where co.capacite ='20');
+ 
+ 
+/*  B. UNE REQUÊTE ENSEMBLISTE */
+ 
+-- Liste de tous les noms de personnes (Membres + Coachs) dans la base
+SELECT nom, 'Membre' as type FROM MEMBRE
+UNION
+SELECT nom, 'Coach' as type FROM COACH;
+ 
+/* C. DEUX REQUÊTES AVEC JOINTURES */
+ 
+-- 1. Afficher le planning : Nom du cours + Nom du coach
+SELECT C.nom_cours, C.horaire, O.nom AS nom_coach
+FROM COURS C
+JOIN COACH O ON C.id_coach = O.id_coach;
+ 
+-- 2. Historique : Ce que Mohamed a réservé
+SELECT M.nom, C.nom_cours, R.date_resa
+FROM MEMBRE M
+JOIN RESERVATION R ON M.id_membre = R.id_membre
+JOIN COURS C ON R.id_cours = C.id_cours
+WHERE M.nom = 'Mohamed';
+ 
+/* D. LEFT JOIN et RIGHT JOIN  */
+ 
+-- 1. LEFT JOIN : Tous les coachs
+SELECT O.nom, C.nom_cours
+FROM COACH O
+LEFT JOIN COURS C ON O.id_coach = C.id_coach;
+ 
+-- 2. RIGHT JOIN : Tous les cours et leurs réservations
+SELECT C.nom_cours, R.date_resa
+FROM RESERVATION R
+RIGHT JOIN COURS C ON R.id_cours = C.id_cours;
+ 
+/*  E. LES 6 FONCTIONS D'AGRÉGATION  */
+ 
+-- 1. COUNT : Combien de membres valides ?
+SELECT COUNT(*) AS nb_membres_valides FROM MEMBRE WHERE statut = 'VALIDE';
+ 
+-- 2. SUM : Capacité totale de la salle
+SELECT SUM(capacite) AS total_places FROM COURS;
+ 
+-- 3. AVG : Capacité moyenne des cours
+SELECT AVG(capacite) AS moyenne_places FROM COURS;
+ 
+-- 4. MIN : La date de la toute première réservation
+SELECT MIN(date_resa) AS premiere_resa FROM RESERVATION;
+ 
+-- 5. MAX : La capacité maximale d'un cours
+SELECT MAX(capacite) AS max_capacite FROM COURS;
+ 
+-- 6. GROUP_CONCAT : Affiche la liste de tous les cours proposés
+-- Résultat attendu : "Boxe, Yoga, Crossfit"
+SELECT GROUP_CONCAT(nom_cours SEPARATOR ', ') AS liste_cours_disponibles FROM COURS;
+</pre></div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section id="sql-examples" class="card">
+            <h2>Exemples de résultats (attendus)</h2>
+            <p>À partir des données fournies, voici quelques sorties attendues des requêtes principales.</p>
+
+            <h4>1) Nombre de membres valides</h4>
+            <div class="code-box"><pre>
+-- Résultat attendu
+nb_membres_valides
+2
+</pre></div>
+
+            <h4>2) Liste des cours disponibles</h4>
+            <div class="code-box"><pre>
+-- Résultat attendu
+liste_cours_disponibles
+Boxe, Yoga, Crossfit
+</pre></div>
+
+            <h4>3) Historique de Mohamed</h4>
+            <table class="query-table">
+                <thead><tr><th>nom</th><th>nom_cours</th><th>date_resa</th></tr></thead>
+                <tbody>
+                    <tr><td>Mohamed</td><td>Boxe</td><td>2026-01-05</td></tr>
+                    <tr><td>Mohamed</td><td>Yoga</td><td>2026-01-07</td></tr>
+                </tbody>
+            </table>
+
+            <h4 style="margin-top:12px">4) Planning des cours</h4>
+            <table class="query-table">
+                <thead><tr><th>nom_cours</th><th>horaire</th><th>nom_coach</th></tr></thead>
+                <tbody>
+                    <tr><td>Boxe</td><td>2026-01-10 18:00:00</td><td>Zidane</td></tr>
+                    <tr><td>Yoga</td><td>2026-01-11 10:00:00</td><td>Arnold</td></tr>
+                    <tr><td>Crossfit</td><td>2026-01-12 19:00:00</td><td>Zidane</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>Projet SQL ESILV — Équipe HNM (Hedy, Naïm, Mohamed)</div>
+            <div>Rendu final : 04/01/2026</div>
+        </div>
+    </footer>
+
+</body>
+</html>
